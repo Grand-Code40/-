@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Транскрипция · варианты главного окна</title>
+<style>
+  @font-face{font-family:Plex;src:local("IBM Plex Sans"),url("file:///D:/DrawingAI_runs/transcriber-app-2026-11-01/app/assets/fonts/IBMPlexSans-Regular.ttf")}
+  @font-face{font-family:Plex;font-weight:600;src:local("IBM Plex Sans SemiBold"),url("file:///D:/DrawingAI_runs/transcriber-app-2026-11-01/app/assets/fonts/IBMPlexSans-SemiBold.ttf")}
+  *{box-sizing:border-box}
+  :root{font:16px Plex,"Segoe UI",sans-serif;color:#172328;background:#edf1f3;--bg:#1b2025;--ink:#f2f5f6;--muted:#b5bdc3;--accent:#aed6e8;--deep:#15333e}
+  body{margin:0}
+  main{max-width:1530px;margin:auto;padding:34px clamp(16px,2.5vw,40px) 32px}
+  header,.windowbar,.identity,.line,.tools,.history-head,.name,.primary,.compare{display:flex;align-items:center}
+  header{justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:29px}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:clamp(24px,2.3vw,34px);letter-spacing:-1px;font-weight:600}
+  .compare{background:#dce3e6;border-radius:30px;padding:4px;gap:3px;font-size:14px}
+  .compare label{position:relative;cursor:pointer}
+  .compare input{position:absolute;opacity:0}
+  .compare span{display:block;padding:7px 14px;border-radius:30px;color:#415056}
+  .compare input:checked+span{color:#fff;background:#293b44}
+  .compare input:focus-visible+span{outline:2px solid #206a8e;outline-offset:2px}
+  .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  figure{margin:0;min-width:0}
+  .window{background:var(--bg);color:var(--ink);border-radius:17px;overflow:hidden;height:440px;display:flex;flex-direction:column}
+  .windowbar{height:54px;padding:0 20px;justify-content:space-between;background:#161b1f;border-bottom:1px solid #2b3238;flex-shrink:0}
+  .identity{font-weight:600;font-size:15px;gap:9px}
+  .sound{width:19px;height:18px;display:flex;align-items:center;justify-content:space-between}
+  .sound b{display:block;width:3px;border-radius:4px;background:var(--accent);height:7px}
+  .sound b:nth-child(2){height:16px}.sound b:nth-child(3){height:11px}
+  .icon{font:normal 18px/1 "Segoe Fluent Icons","Segoe MDL2 Assets";display:inline-block}
+  .round{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2b3136;color:#d7dee2}
+  .round .icon{font-size:15px}
+  .record{display:inline-flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}
+  .record::before{content:"";width:8px;height:8px;box-shadow:inset 0 0 0 2px #eea899;border-radius:50%;flex-shrink:0}
+  .tools{gap:13px}
+  .work{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+  .primary{background:var(--accent);color:var(--deep);font-weight:600;letter-spacing:-.5px;justify-content:center}
+  .sub{font-size:14px;color:var(--muted)}
+  .link{display:inline-flex;align-items:center;gap:7px;color:#d1dce0;font-size:14px}
+  .link .icon{font-size:15px}
+  .strip .work{padding:18px 23px;align-items:flex-start;gap:14px}
+  .strip .primary{width:100%;height:67px;border-radius:40px;font-size:22px;gap:12px}
+  .strip .primary .icon{font-size:25px}
+  .strip .link{margin:1px 0 0 3px}
+  .history{background:#14191d;padding:16px 21px 10px;margin-top:auto}
+  .history-head{justify-content:space-between;gap:8px;margin-bottom:5px}
+  .history h3{font-size:15px;letter-spacing:.05px}
+  .folder{font-size:12px;color:var(--accent);display:flex;align-items:center;gap:5px}
+  .folder .icon{font-size:13px}
+  .line{gap:10px;padding:10px 0;min-width:0}
+  .line+.line{border-top:1px solid #2a3136}
+  .doc{width:28px;height:33px;flex-shrink:0;display:grid;place-items:center;border-radius:5px;background:#26363e;color:#bad9e4;font-size:10px;font-weight:600}
+  .detail{min-width:0;flex:1}
+  .detail strong,.detail small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .detail strong{font-size:14px;font-weight:600}
+  .detail small{font-size:12px;color:var(--muted);margin-top:1px}
+  .open{font-size:15px;color:#b3c2c8}
+  .dial .work{align-items:center;gap:11px}
+  .dial .primary{width:146px;height:146px;border-radius:50%;flex-direction:column;gap:4px;font-size:22px;line-height:1.04;text-align:center}
+  .dial .primary .icon{font-size:28px;margin-bottom:3px}
+  .dial .tools{gap:22px}
+  .split{display:grid;grid-template-columns:89px 1fr;min-height:0;flex:1}
+  .rail{background:#181d21;border-right:1px solid #30373c;display:flex;flex-direction:column;align-items:center;padding:18px 5px 14px;gap:22px}
+  .rail .item{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:#d0d9de}
+  .rail .item:last-child{margin-top:auto}
+  .rail .record-dot{width:16px;height:16px;border:1.5px solid #eca694;border-radius:50%;display:grid;place-items:center}
+  .rail .record-dot:after{content:"";width:6px;height:6px;border-radius:50%;background:#eca694}
+  .workspace{min-width:0;display:flex;flex-direction:column}
+  .shelf .history{padding:14px 15px 10px}
+  .shelf .work{padding:22px 19px 17px}
+  .file-shape{position:relative;isolation:isolate;width:100%;padding:28px 18px 19px;border-radius:0 22px 22px 22px;background:var(--accent);color:var(--deep);margin-top:9px}
+  .file-shape:before{content:"";position:absolute;z-index:-1;left:0;top:-12px;width:40%;height:23px;background:var(--accent);border-radius:13px 15px 0 0}
+  .file-shape strong{display:block;font-size:clamp(18px,1.65vw,25px);letter-spacing:-.5px;line-height:1.2}
+  .file-shape small{display:block;font-size:13px;margin-top:4px}
+  .file-shape .icon{display:block;font-size:21px;margin-bottom:9px}
+  figcaption{padding:16px 2px 0}
+  h2{font-size:21px;font-weight:600;letter-spacing:-.55px}
+  figcaption p{font-size:15px;line-height:1.4;color:#42535b;margin-top:4px;max-width:43ch}
+  body:has(#empty:checked) .history{display:none}
+  body:has(#empty:checked) .window{height:300px}
+  @media(max-width:1150px){.gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr))}.file-shape strong{font-size:22px}}
+  @media(max-width:580px){main{padding:18px 12px 24px}.gallery{gap:26px}header{gap:10px;margin-bottom:17px}.windowbar{padding:0 14px}.tools{gap:8px}.shelf .work{padding-inline:12px}}
+  @media(max-width:360px){.strip .record{font-size:12px}.split{grid-template-columns:68px 1fr}.shelf .history{padding-inline:10px}.folder{font-size:11px}.history h3{font-size:14px}}
+</style>
+<main>
+  <header><h1>Варианты главного окна</h1><div class="compare" role="group" aria-label="Состояние макетов">
+    <label><input type="radio" name="state" checked><span>Есть готовые тексты</span></label>
+    <label><input type="radio" name="state" id="empty"><span>Первый запуск</span></label>
+  </div></header>
+  <section class="gallery" aria-label="Три варианта интерфейса">
+    <figure>
+      <div class="window strip">
+        <div class="windowbar"><div class="identity"></div><div class="tools"><span class="record">Записать встречу</span><span class="settings"></span></div></div>
+        <div class="work"><p class="sub">Аудио или видео с компьютера</p>
+          <div class="primary"><i class="icon">&#xE8E5;</i>Выбрать запись</div>
+          <span class="link"><i class="icon">&#xE71B;</i>По ссылке YouTube</span></div>
+        <div class="history"></div>
+      </div>
+      <figcaption><h2>А · Широкая кнопка</h2><p>Выбор файла занимает всю строку. Запись встречи вынесена в верхнюю панель.</p></figcaption>
+    </figure>
+    <figure>
+      <div class="window dial">
+        <div class="windowbar"><div class="identity"></div><span class="settings"></span></div>
+        <div class="work"><div class="primary"><i class="icon">&#xE8E5;</i>Выбрать<br>запись</div>
+          <div class="tools"><span class="link"><i class="icon">&#xE71B;</i>YouTube</span><span class="record">Записать встречу</span></div></div>
+        <div class="history"></div>
+      </div>
+      <figcaption><h2>Б · Круг в центре</h2><p>Крупная круглая кнопка для файла. Под ней два небольших действия для ссылки и встречи.</p></figcaption>
+    </figure>
+    <figure>
+      <div class="window shelf">
+        <div class="windowbar"><div class="identity"></div></div>
+        <div class="split"><div class="rail">
+          <span class="item"><i class="icon">&#xE71B;</i>YouTube</span>
+          <span class="item"><i class="record-dot"></i>Записать</span>
+          <span class="item"><i class="icon">&#xE713;</i>Настройки</span>
+        </div><div class="workspace"><div class="work"><div class="file-shape"><i class="icon">&#xE710;</i><strong>Выбрать запись</strong><small>Аудио или видео</small></div></div>
+          <div class="history"></div></div></div>
+      </div>
+      <figcaption><h2>В · Боковая панель</h2><p>Большая кнопка в форме папки открывает файл. Запись встречи, YouTube и настройки собраны слева.</p><p><a href="ui-palettes.html">Сравнить цвета варианта В</a></p></figcaption>
+    </figure>
+  </section>
+</main>
+<template id="results">
+  <div class="history-head"><h3>Готовые тексты</h3><span class="folder"><i class="icon">&#xE8B7;</i>Папка</span></div>
+  <div class="line"><span class="doc">TXT</span><div class="detail"><strong>Планёрка команды</strong><small>Сегодня, 12:40</small></div><i class="icon open">&#xE8A7;</i></div>
+  <div class="line"><span class="doc">TXT</span><div class="detail"><strong>Интервью о прототипе</strong><small>Вчера, 16:15</small></div><i class="icon open">&#xE8A7;</i></div>
+</template>
+<script>
+  for (const block of document.querySelectorAll('.history')) block.append(document.querySelector('#results').content.cloneNode(true));
+  for (const brand of document.querySelectorAll('.identity')) brand.innerHTML='<span class="sound" aria-hidden="true"><b></b><b></b><b></b></span>Транскрипция';
+  for (const control of document.querySelectorAll('.settings')) control.innerHTML='<span class="round" aria-label="Настройки"><i class="icon">&#xE713;</i></span>';
+</script>
+</html>

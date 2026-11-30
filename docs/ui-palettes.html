@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Палитры варианта В · Транскрипция</title>
+<style>
+  @font-face{font-family:Plex;src:local("IBM Plex Sans"),url("file:///D:/DrawingAI_runs/transcriber-app-2026-11-01/app/assets/fonts/IBMPlexSans-Regular.ttf")}
+  @font-face{font-family:Plex;font-weight:600;src:local("IBM Plex Sans SemiBold"),url("file:///D:/DrawingAI_runs/transcriber-app-2026-11-01/app/assets/fonts/IBMPlexSans-SemiBold.ttf")}
+  *{box-sizing:border-box}
+  body{margin:0;background:#ecedef;color:#19212a;font:16px Plex,"Segoe UI",sans-serif}
+  main{max-width:1064px;margin:auto;padding:24px 24px 28px}
+  header,.heading,.bar,.history-head,.file,.folder,.state{display:flex;align-items:center}
+  header,.heading,.history-head{justify-content:space-between;gap:8px}
+  header{margin-bottom:20px;flex-wrap:wrap;gap:12px}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:clamp(23px,2.8vw,31px);line-height:1.2;letter-spacing:-1px}
+  h2{font-size:18px;letter-spacing:-.4px}
+  .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .heading{margin-bottom:8px}
+  .swatches{display:flex;gap:4px}
+  .swatches i{width:16px;height:16px;border-radius:50%;border:1px solid #0002}
+  .swatches i:nth-child(1){background:var(--rail)}
+  .swatches i:nth-child(2){background:var(--surface)}
+  .swatches i:nth-child(3){background:var(--accent)}
+  .state{background:#dadee1;border-radius:24px;padding:3px}
+  .state label{position:relative;cursor:pointer}
+  .state input{position:absolute;opacity:0}
+  .state span{display:block;padding:6px 12px;border-radius:20px;font-size:13px;color:#394750}
+  .state input:checked+span{color:#fff;background:#29363e}
+  .state input:focus-visible+span{outline:2px solid #226184;outline-offset:2px}
+  article{min-width:0}
+  .amber{
+    --surface:#28292a;--rail:#1e1f20;--bar:#1a1b1c;--history:#202122;--rule:#404042;
+    --ink:#f7f4eb;--nav:#d3d0c7;--muted:#c2bdb0;--accent:#f0b951;--on-accent:#302309;
+    --link:#f0be65;--doc-bg:#3b3325;--doc-ink:#f5cf84;--rec:#f1a28f;--brand:#f0b951;
+  }
+  .pine{
+    --surface:#233b37;--rail:#152c28;--bar:#102622;--history:#192f2c;--rule:#3c514a;
+    --ink:#eef6ec;--nav:#cddecf;--muted:#b7c9bc;--accent:#a9ceb0;--on-accent:#1b3528;
+    --link:#b3dcb7;--doc-bg:#304a3c;--doc-ink:#c7e6cb;--rec:#f2b9a0;--brand:#afd3b3;
+  }
+  .cobalt{
+    --surface:#e7eef7;--rail:#243951;--bar:#f6f9fc;--history:#fff;--rule:#bdcad7;
+    --ink:#192f46;--nav:#e1eaf6;--muted:#516278;--accent:#2857ad;--on-accent:#fff;
+    --link:#294f8e;--doc-bg:#e4ecfa;--doc-ink:#294979;--rec:#ffb9b1;--brand:#2857ad;
+  }
+  .cherry{
+    --surface:#f2e8eb;--rail:#e3d4d9;--bar:#fff9fa;--history:#fffafb;--rule:#d7c4ca;
+    --ink:#36262f;--nav:#4e3844;--muted:#705764;--accent:#853c55;--on-accent:#fff7f5;
+    --link:#803850;--doc-bg:#f2e4e9;--doc-ink:#78354b;--rec:#9b3c36;--brand:#853c55;
+  }
+  .window{overflow:hidden;border-radius:17px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px #20262b20}
+  .bar{height:51px;padding:0 19px;gap:9px;background:var(--bar);border-bottom:1px solid var(--rule);font-size:15px;font-weight:600}
+  .wave{width:19px;height:18px;display:flex;align-items:center;justify-content:space-between}
+  .wave i{width:3px;height:7px;border-radius:3px;background:var(--brand)}
+  .wave i:nth-child(2){height:16px}.wave i:nth-child(3){height:11px}
+  .split{display:grid;grid-template-columns:89px minmax(0,1fr)}
+  .rail{display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 4px 14px;background:var(--rail);color:var(--nav);border-right:1px solid var(--rule)}
+  .tool{display:grid;justify-items:center;gap:7px;font-size:12px}
+  .tool:last-child{margin-top:auto}
+  .icon{font:normal 18px/1 "Segoe Fluent Icons","Segoe MDL2 Assets"}
+  .record{width:16px;height:16px;border:1.5px solid var(--rec);border-radius:50%;display:grid;place-items:center}
+  .record:after{content:"";width:6px;height:6px;background:var(--rec);border-radius:50%}
+  .work{padding:39px 19px 27px}
+  .choose{position:relative;isolation:isolate;padding:24px 18px 17px;border-radius:0 22px 22px 22px;background:var(--accent);color:var(--on-accent)}
+  .choose:before{content:"";position:absolute;z-index:-1;top:-12px;left:0;width:40%;height:23px;background:var(--accent);border-radius:13px 15px 0 0}
+  .choose .icon{display:block;font-size:21px;margin-bottom:9px}
+  .choose strong{display:block;font-size:23px;letter-spacing:-.5px;line-height:1.2}
+  .choose small{display:block;font-size:13px;margin-top:4px}
+  .history{background:var(--history);padding:13px 15px 8px}
+  .history h3{font-size:15px}
+  .folder{gap:5px;color:var(--link);font-size:12px}
+  .folder .icon{font-size:13px}
+  .file{gap:10px;padding:9px 0}
+  .file+.file{border-top:1px solid var(--rule)}
+  .doc{display:grid;place-items:center;flex:none;width:28px;height:33px;border-radius:5px;background:var(--doc-bg);color:var(--doc-ink);font-size:10px;font-weight:600}
+  .detail{min-width:0;flex:1}
+  .detail strong,.detail small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .detail strong{font-size:14px}.detail small{font-size:12px;color:var(--muted)}
+  .file>.icon{font-size:14px;color:var(--muted)}
+  body:has(#empty:checked) .history{display:none}
+  body:has(#empty:checked) .work{padding-block:54px}
+  @media(max-width:780px){.gallery{grid-template-columns:minmax(0,1fr)}main{max-width:540px;padding:18px 14px}.heading{margin-bottom:7px}}
+  @media(max-width:370px){.split{grid-template-columns:68px minmax(0,1fr)}.work{padding-inline:11px}.history{padding-inline:9px}.choose strong{font-size:20px}}
+</style>
+<main>
+  <header><h1>Вариант В · Цветовые решения</h1>
+    <div class="state" role="group" aria-label="Состояние макетов">
+      <label><input type="radio" name="state" checked><span>Есть готовые тексты</span></label>
+      <label><input type="radio" name="state" id="empty"><span>Первый запуск</span></label>
+    </div>
+  </header>
+  <div class="gallery">
+    <article class="amber"><h2>Графит и янтарь</h2></article>
+    <article class="pine"><h2>Хвоя и шалфей</h2></article>
+    <article class="cobalt"><h2>Фарфор и кобальт</h2></article>
+    <article class="cherry"><h2>Дымчатая роза и вишня</h2></article>
+  </div>
+</main>
+<template id="screen">
+  <div class="window">
+    <div class="bar"><span class="wave" aria-hidden="true"><i></i><i></i><i></i></span>Транскрипция</div>
+    <div class="split">
+      <div class="rail">
+        <span class="tool"><i class="icon">&#xE71B;</i>YouTube</span>
+        <span class="tool"><i class="record"></i>Записать</span>
+        <span class="tool"><i class="icon">&#xE713;</i>Настройки</span>
+      </div>
+      <div>
+        <div class="work"><div class="choose"><i class="icon">&#xE710;</i><strong>Выбрать запись</strong><small>Аудио или видео</small></div></div>
+        <div class="history">
+          <div class="history-head"><h3>Готовые тексты</h3><span class="folder"><i class="icon">&#xE8B7;</i>Папка</span></div>
+          <div class="file"><span class="doc">TXT</span><div class="detail"><strong>Планёрка команды</strong><small>Сегодня, 12:40</small></div><i class="icon">&#xE8A7;</i></div>
+          <div class="file"><span class="doc">TXT</span><div class="detail"><strong>Интервью о прототипе</strong><small>Вчера, 16:15</small></div><i class="icon">&#xE8A7;</i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  for (const article of document.querySelectorAll('article')) {
+    const heading = document.createElement('div');
+    heading.className = 'heading';
+    heading.append(article.querySelector('h2'));
+    heading.insertAdjacentHTML('beforeend','<span class="swatches" aria-hidden="true"><i></i><i></i><i></i></span>');
+    article.append(heading, document.querySelector('#screen').content.cloneNode(true));
+  }
+</script>
+</html>
