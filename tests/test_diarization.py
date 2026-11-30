@@ -1,6 +1,10 @@
 """Word/voice alignment must retain the transcript even at uncertain boundaries."""
 import importlib.util
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 SPEC = importlib.util.find_spec('diarization')
 if SPEC:
@@ -10,6 +14,31 @@ if SPEC:
 class DiarizationTests(unittest.TestCase):
     def setUp(self):
         self.assertIsNotNone(SPEC, 'Speaker alignment is not implemented')
+
+    def test_native_arguments_avoid_the_unicode_install_root(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / 'Установка 测试'
+            job = root / 'app' / 'job'
+            job.mkdir(parents=True)
+            home = root / 'diarization'
+            original = home / diarization.CPU_RUNTIME
+            original.parent.mkdir(parents=True)
+            original.touch()
+            utf8 = original.with_name(diarization.UTF8_EXECUTABLE)
+            utf8.touch()
+
+            def run(command, **kwargs):
+                self.assertEqual(kwargs['cwd'], job)
+                self.assertEqual(Path(command[0]), utf8)
+                self.assertEqual(command[2], 'audio.wav')
+                self.assertTrue(command[4].isascii())
+                self.assertEqual((job / command[4]).resolve(), home / diarization.MODEL)
+                self.assertEqual(command[-1], 'speaker-turns.json')
+                (job / command[-1]).write_text('{"segments": []}', encoding='utf-8')
+                return SimpleNamespace(returncode=0)
+
+            with patch.object(diarization, 'check_installation'), patch.object(diarization.subprocess, 'run', run):
+                self.assertEqual(diarization.diarize(job / 'audio.wav', home=home), [])
 
     def test_speaker_changes_split_words_and_keep_source_timestamps(self):
         words = [{'start': 300.0, 'end': 300.7, 'text': 'Добрый'},

@@ -12,8 +12,8 @@ import threading
 import time
 import uuid
 
-RUNS = Path(r'D:\DrawingAI_runs')
-HOME = RUNS/'transcriber-app-2026-11-01'
+from runtime_paths import ASR_HOME, DIARIZATION_HOME, ENGLISH_HOME, HOME, PII_HOME, RUNS
+
 NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
 
 
@@ -48,11 +48,11 @@ class JobControl:
 @dataclass
 class Settings:
     home: Path = HOME
-    asr_home: Path = RUNS/'gigaam-2026-11-02'
-    pii_home: Path = RUNS/'pii-comparison-2026-11-01'
-    diarization_home: Path = RUNS/'diarization-2026-11-01'
+    asr_home: Path = ASR_HOME
+    pii_home: Path = PII_HOME
+    diarization_home: Path = DIARIZATION_HOME
     vad_enabled: bool = True
-    english_home: Path = RUNS/'transcriber-english-2026-11-13'
+    english_home: Path = ENGLISH_HOME
 
 
 def check_installation(settings, *, speakers=False, language='ru', fast_english=False):
@@ -62,10 +62,9 @@ def check_installation(settings, *, speakers=False, language='ru', fast_english=
             raise RuntimeError(f'Не найдено установленное окружение: {runtime}')
     if language != 'en' and not model_files_present(settings.asr_home/'models/gigaam'):
         raise RuntimeError('Не найдена модель GigaAM v3. Запустите Setup.cmd для восстановления.')
-    components = ('deps/imageio_ffmpeg/__init__.py', 'bin/ffmpeg.exe')
+    components = ('bin/ffmpeg.exe',)
     if language != 'en':
-        components += ('runtime/GigaAM/gigaam/model.py', 'deps/sentencepiece/__init__.py',
-                       'audio_deps/torchaudio/__init__.py')
+        components += ('runtime/GigaAM/gigaam/model.py',)
     for relative in components:
         if not (settings.asr_home/relative).is_file():
             raise RuntimeError('Не установлены компоненты распознавания. Запустите Setup.cmd для восстановления.')
@@ -76,7 +75,7 @@ def check_installation(settings, *, speakers=False, language='ru', fast_english=
         for relative in ('model.safetensors', 'config.json', 'tokenizer.json', 'encoder_config/config.json'):
             path = settings.pii_home/'models/metrika'/relative
             if not path.is_file() or path.stat().st_size == 0:
-                raise RuntimeError('Не найдены файлы Metrika. Восстановите папку models/metrika в окружении обезличивания.')
+                raise RuntimeError('Не найдены файлы Metrika. Запустите Setup.cmd для восстановления.')
     if speakers:
         from diarization import check_installation as check_diarization
         check_diarization(settings.diarization_home)
@@ -164,7 +163,7 @@ def run_pipeline(source, *, settings=None, start=0.0, duration=None, text_timest
         raise ValueError('Проверьте начало и длительность фрагмента.')
     home = settings.home.resolve()
     if not home.is_relative_to(RUNS.resolve()) or home == RUNS.resolve():
-        raise ValueError('Рабочая папка должна находиться внутри D:\\DrawingAI_runs.')
+        raise ValueError(f'Рабочая папка должна находиться внутри {RUNS}.')
     asr_python = settings.pii_home/'.venv'/'Scripts'/'python.exe'
     pii_python = settings.pii_home/'.venv'/'Scripts'/'python.exe'
     captions = source_kind == 'youtube' and source.suffix == '.json'

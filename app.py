@@ -58,7 +58,7 @@ class App:
         try:
             recover_exports(HOME)
         except (OSError, ValueError):
-            startup_warning = 'Не удалось восстановить сохранение текста. Проверьте доступ к D: и повторите запуск.'
+            startup_warning = 'Не удалось восстановить сохранение текста. Проверьте доступ к папке программы и повторите запуск.'
         self.preferences_path = HOME/'settings.json'
         self.preferences = load_settings(self.preferences_path)
         self.text_timestamps = tk.BooleanVar(value=self.preferences['text_timestamps'])
@@ -807,7 +807,7 @@ class App:
             self.speakers.set(self.preferences['speakers'])
             self.preference_status_label.configure(foreground=ERROR)
             self.preference_status.set(str(error)[:220] if isinstance(error,ValueError) else
-                'Не удалось сохранить формат. Проверьте доступ к D: и повторите выбор.')
+                'Не удалось сохранить формат. Проверьте доступ к папке программы и повторите выбор.')
         self.update_drive_status()
         self.update_choices()
         self.refresh_controls()
@@ -832,7 +832,7 @@ class App:
             os.startfile(directory)
         except OSError:
             self.preference_status_label.configure(foreground=ERROR)
-            self.preference_status.set('Не удалось открыть папку текстов. Проверьте доступ к D:.')
+            self.preference_status.set('Не удалось открыть папку текстов. Проверьте доступ к папке программы.')
             if not self.settings_visible:
                 self.status_label.configure(foreground=ERROR)
                 self.status.set(self.preference_status.get())
@@ -1151,7 +1151,7 @@ class App:
                 path=self.export_path if self.export_path and self.export_path.is_file() else self.result/'transcript.txt'
                 os.startfile(path)
             except OSError:
-                self.status.set('Текст сохранён в папке results на диске D:.')
+                self.status.set('Текст сохранён в папке results программы.')
 
     def connect_drive(self):
         if self.state == 'connecting':

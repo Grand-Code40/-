@@ -7,6 +7,7 @@ import sys
 import time
 from types import SimpleNamespace
 
+from runtime_paths import DIARIZATION_HOME
 
 def emit(**event):
     print('@@' + json.dumps(event, ensure_ascii=False), flush=True)
@@ -32,7 +33,7 @@ def main():
         prepare_runtime(asr_home)
         speakers = bool(request.get('speakers', False))
         language = request.get('language', 'ru')
-        diarization_home = Path(request.get('diarization_home', r'D:\DrawingAI_runs\diarization-2026-11-01'))
+        diarization_home = Path(request.get('diarization_home', DIARIZATION_HOME))
         class ReportingRecognizer(Recognizer):
             def load(self, force_cpu=False):
                 emit(stage='asr_loading')

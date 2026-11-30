@@ -1,5 +1,10 @@
-﻿$ErrorActionPreference = 'Stop'
-# Rebuild this machine's already installed offline program with the selected model.
-& (Join-Path $PSScriptRoot 'build_app.ps1')
-if ($LASTEXITCODE -ne 0) { throw 'Could not rebuild the installed program.' }
-Write-Host 'Ready. Open the desktop shortcut: Транскрипция.'
+﻿param([string]$BuildTemp, [string]$RunsRoot)
+$ErrorActionPreference = 'Stop'
+try {
+    & (Join-Path $PSScriptRoot 'build_app.ps1') @PSBoundParameters
+    Write-Host 'Ready. Open the new desktop shortcut.'
+    exit 0
+} catch {
+    Write-Error $_ -ErrorAction Continue
+    exit 1
+}

@@ -3,7 +3,7 @@
 Explicit archive setup creates the root folder. Only upload_meeting sends content.
 No Drive-wide searches, sync client,
 or implicit uploads are used. Session URLs are bearer-like secrets and are kept
-only in user-DPAPI protected state on D:. The transport never follows redirects.
+only in user-DPAPI protected state. The transport never follows redirects.
 
 Protocol references:
 https://developers.google.com/workspace/drive/api/guides/manage-uploads
@@ -379,7 +379,7 @@ class _Inputs:
 def _guard(home, account):
     root = (Path(home)/'drive-api-transfers').resolve()
     if not root.is_relative_to(RUNS.resolve()) or root == RUNS.resolve():
-        raise ValueError('Состояние передачи должно храниться внутри D:\\DrawingAI_runs.')
+        raise ValueError(f'Состояние передачи должно храниться внутри {RUNS}.')
     root.mkdir(parents=True, exist_ok=True)
     directory = root/hashlib.sha256(account.encode()).hexdigest()
     directory.mkdir(exist_ok=True)
@@ -456,7 +456,7 @@ def _folder(client, metadata):
 def _transfer_home(home):
     home = Path(home).resolve()
     if not home.is_relative_to(RUNS.resolve()) or home == RUNS.resolve():
-        raise ValueError('Состояние передачи должно храниться внутри D:\\DrawingAI_runs.')
+        raise ValueError(f'Состояние передачи должно храниться внутри {RUNS}.')
     return home
 
 

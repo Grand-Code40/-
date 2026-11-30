@@ -213,7 +213,7 @@ class GoogleAuthTests(unittest.TestCase):
         self.assertEqual(self.urls, [])
         self.assertEqual(self.requests, [])
 
-    def test_non_d_home_cannot_store_google_credentials(self):
+    def test_home_outside_install_root_cannot_store_google_credentials(self):
         target = Path(__file__).resolve().parent/'must-not-create-auth-state'
         with self.assertRaises(google_auth.GoogleAuthError):
             google_auth.GoogleAuth(home=target)

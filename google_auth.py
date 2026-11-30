@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request
 import webbrowser
 
-from pipeline import Cancelled, HOME, JobControl
+from pipeline import Cancelled, HOME, JobControl, RUNS
 
 
 DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
@@ -563,8 +563,9 @@ class _CallbackServer(HTTPServer):
 class GoogleAuth:
     def __init__(self, home=HOME):
         self.home = Path(home).resolve()
-        if self.home.drive.upper() != 'D:':
-            raise GoogleAuthError('Данные Google должны храниться на диске D:.')
+        root = RUNS.resolve()
+        if self.home == root or not self.home.is_relative_to(root):
+            raise GoogleAuthError(f'Данные Google должны храниться внутри {RUNS}.')
         self.path = self.home/'google-auth'/'state.bin'
         with _LOCKS_GUARD:
             self._lock = _LOCKS.setdefault(os.path.normcase(str(self.path.resolve())), threading.RLock())

@@ -18,7 +18,7 @@ import threading
 import time
 import uuid
 
-HOME = Path(r'D:\DrawingAI_runs\transcriber-app-2026-11-01')
+from runtime_paths import HOME
 MIN_START_FREE = 512 * 1024 * 1024
 MIN_RUNNING_FREE = 128 * 1024 * 1024
 
@@ -413,7 +413,7 @@ class Recorder:
             runtime = check_installation(self.home)
             self.directory.mkdir(parents=True, exist_ok=True)
             if _free_bytes(self.directory) < MIN_START_FREE:
-                raise RecorderError('Недостаточно места для записи: нужно хотя бы 512 МБ на диске D:.')
+                raise RecorderError('Для записи нужно хотя бы 512 МБ свободного места на диске с программой.')
             self._lease = _Lease(self.home / 'recorder/owner.lock')
             try:
                 if self.media_source:

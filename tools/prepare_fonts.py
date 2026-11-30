@@ -1,4 +1,4 @@
-"""Fetch a pinned OFL-licensed IBM Plex subset into the application on D:."""
+"""Fetch a pinned OFL-licensed IBM Plex subset into the application folder."""
 from concurrent.futures import ThreadPoolExecutor
 import base64
 import hashlib
@@ -8,7 +8,10 @@ import struct
 import time
 import urllib.request
 
-ROOT=Path(r'D:\DrawingAI_runs\transcriber-app-2026-11-01')
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from runtime_paths import HOME as ROOT
 REVISION='71f558992315a12ca1f06a2215d57962a1992162'
 DIRECTORY='packages/plex-sans/fonts/complete/ttf/'
 FILES={f'IBMPlexSans-{weight}.ttf':DIRECTORY+f'IBMPlexSans-{weight}.ttf' for weight in ('Regular','Medium','SemiBold')}

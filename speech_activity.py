@@ -16,11 +16,11 @@ from pathlib import Path
 
 import numpy as np
 
+from runtime_paths import ASR_HOME
 
 SAMPLE_RATE = 16000
 FRAME_SAMPLES = 512
-DEFAULT_VAD_MODEL = Path(
-    r'D:\DrawingAI_runs\gigaam-2026-11-02\models\silero-vad\silero_vad_openvino_16k.onnx')
+DEFAULT_VAD_MODEL = ASR_HOME / 'models/silero-vad/silero_vad_openvino_16k.onnx'
 VAD_REVISION = '066409f3d9db45a30d21dfcbf9147826ffdd7052'
 VAD_MODEL_SHA256 = '7776b81ad1b0350c15d7f1555943b9232eb53e9ca5d989c6d0cea9ebc8664d87'
 

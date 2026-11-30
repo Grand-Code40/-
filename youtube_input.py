@@ -12,9 +12,9 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 from pipeline import Cancelled, HOME, JobControl, RUNS, run_stage
+from runtime_paths import ASR_HOME, WORKER_PYTHON, YOUTUBE_HOME as RUNTIME
 
 
-RUNTIME = RUNS/'youtube-transcriber-2026-11-02'
 URL_ERROR = 'Вставьте ссылку на одно видео с youtube.com или youtu.be.'
 AUDIO_SUFFIXES = frozenset(('.m4a', '.webm', '.ogg', '.opus', '.aac', '.mp3', '.flac'))
 
@@ -23,8 +23,8 @@ AUDIO_SUFFIXES = frozenset(('.m4a', '.webm', '.ogg', '.opus', '.aac', '.mp3', '.
 class DownloadSettings:
     home: Path = HOME
     runtime: Path = RUNTIME
-    python: Path = RUNS/'pii-comparison-2026-11-01/.venv/Scripts/python.exe'
-    ffmpeg: Path = RUNS/'gigaam-2026-11-02/bin/ffmpeg.exe'
+    python: Path = WORKER_PYTHON
+    ffmpeg: Path = ASR_HOME/'bin/ffmpeg.exe'
 
     @property
     def node(self):
@@ -82,7 +82,7 @@ def temporary_youtube_audio(url, *, home=HOME, settings=None, cancel=None, emit=
     settings = settings or DownloadSettings(home=Path(home))
     home = settings.home.resolve()
     if home == RUNS.resolve() or not home.is_relative_to(RUNS.resolve()):
-        raise ValueError('Рабочая папка должна находиться внутри D:\\DrawingAI_runs.')
+        raise ValueError(f'Рабочая папка должна находиться внутри {RUNS}.')
     cancel = cancel or JobControl()
     if not isinstance(cancel, JobControl):
         raise TypeError('temporary_youtube_audio requires JobControl.')
@@ -185,7 +185,7 @@ def safe_download_error(detail):
     if any(word in message for word in ('unavailable','removed','not available','copyright','geo restricted')):
         return 'Видео недоступно для загрузки. Проверьте ссылку или выберите другое видео.'
     if any(word in message for word in ('no space','not enough space','winerror 112','disk full')):
-        return 'На диске D: не хватает места. Освободите место и повторите загрузку.'
+        return 'На диске с программой не хватает места. Освободите место и повторите загрузку.'
     if any(word in message for word in ('timed out','network','connection','urlopen','http error','certificate','resolve')):
         return 'Не удалось получить аудио с YouTube. Проверьте интернет и повторите загрузку.'
     if any(word in message for word in ('format','javascript','challenge','no module named')):

@@ -10,7 +10,7 @@ from types import MethodType, SimpleNamespace
 import wave
 
 
-DEFAULT_HOME = Path(r'D:\DrawingAI_runs\gigaam-2026-11-02')
+from runtime_paths import ASR_HOME as DEFAULT_HOME
 MODEL_ID = 'GigaAM-v3-e2e-rnnt'
 MODEL_REVISION = '7447938d791c4f3e643386ee22c33777004293a5'
 MODEL_MD5 = '2730de7545ac43ad256485a462b0a27a'

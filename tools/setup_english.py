@@ -1,13 +1,12 @@
-"""Install the pinned offline speech and privacy models on D:."""
-from hashlib import file_digest
+"""Install the pinned offline English speech and privacy models."""
 import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from install_gigaam import fetch_verified
 from pipeline import Settings
 from whisper_asr import (DETECTOR_ID, DETECTOR_REVISION, MODEL_FILES, MODEL_ID, MODEL_REVISION,
                          PACKAGES, PRIVACY_ID, PRIVACY_REVISION, check_installation)
@@ -22,28 +21,6 @@ SOURCES = {
         'model.safetensors':'0280f6f39f6012da50b6640bad438d9b7e763a1b0102094115d1b710c4dd79b6',
         'tokenizer.json':'f6df10ec83bea993035b2dd7c39345a3d4fcf23421c2adb6cb4ffc1e6d1bc4b5'}),
 }
-
-
-def download(target, url, size, digest):
-    if target.is_file() and target.stat().st_size == size:
-        return
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(prefix=target.name+'-', suffix='.part', dir=target.parent,
-                                     delete=False) as stream:
-        temporary = Path(stream.name)
-    try:
-        subprocess.run(['curl.exe', '-fLsS', '--retry', '2', '--connect-timeout', '20',
-                        '--speed-time', '60', '--speed-limit', '1024',
-                        '--output', str(temporary), url], check=True)
-        if temporary.stat().st_size != size:
-            raise RuntimeError(f'Неверный размер файла модели: {target.name}')
-        if digest:
-            with temporary.open('rb') as stream:
-                if file_digest(stream, 'sha256').hexdigest() != digest:
-                    raise RuntimeError(f'Неверная контрольная сумма: {target.name}')
-        temporary.replace(target)
-    finally:
-        temporary.unlink(missing_ok=True)
 
 
 def main():
@@ -64,7 +41,9 @@ def main():
         for filename, size in MODEL_FILES[name].items():
             target = home/'models'/name/filename
             url = f'https://huggingface.co/{repo}/resolve/{revision}/{quote(filename)}?download=true'
-            download(target, url, size, hashes.get(filename))
+            digest = hashes.get(filename)
+            fetch_verified(url, target, 'sha256' if digest else None, digest, size=size,
+                           range_size=32 * 1024**2 if size >= 256 * 1024**2 else None)
     check_installation(home)
     print(f'Whisper language detection and English transcription ready: {home}')
 

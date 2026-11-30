@@ -6,8 +6,11 @@ import os
 from pathlib import Path
 import subprocess
 
-DEFAULT_HOME = Path(r'D:\DrawingAI_runs\diarization-2026-11-01')
+from runtime_paths import DIARIZATION_HOME as DEFAULT_HOME
+
 RUNTIME = 'runtime/nemo-speech-0.3.0-windows-x86_64-vulkan/bin/nemo-speech.exe'
+CPU_RUNTIME = 'runtime/nemo-speech-0.3.0-windows-x86_64-cpu/bin/nemo-speech.exe'
+UTF8_EXECUTABLE = 'nemo-speech-utf8.exe'
 MODEL = 'downloads/Nemotron-3-Diarization.q8_0.gguf'
 MODEL_BYTES = 107012128
 
@@ -17,22 +20,40 @@ def safe_speaker(value):
     return value if type(value) is int and 1 <= value <= 8 else None
 
 
+def runtime_executable(home):
+    for relative in (CPU_RUNTIME, RUNTIME):
+        original = home / relative
+        utf8 = original.with_name(UTF8_EXECUTABLE)
+        if utf8.is_file():
+            return utf8
+        if original.is_file():
+            return original
+    return home / CPU_RUNTIME
+
+
 def check_installation(home=DEFAULT_HOME):
     home = Path(home)
     model = home / MODEL
-    if not (home / RUNTIME).is_file() or not model.is_file() or model.stat().st_size != MODEL_BYTES:
+    if not runtime_executable(home).is_file() or not model.is_file() or model.stat().st_size != MODEL_BYTES:
         raise RuntimeError('Не установлена модель разделения голосов. Выключите спикеров в настройках или восстановите Nemotron.')
 
 
 def diarize(wav_path, *, home=DEFAULT_HOME):
     """The WAV and native JSON stay beside each other in the owned job temp."""
-    home, wav_path = Path(home), Path(wav_path)
+    home, wav_path = Path(home).resolve(), Path(wav_path).resolve()
     check_installation(home)
     output = wav_path.with_name('speaker-turns.json')
     # v3-offline chunks long recordings; the short-only preset must not be used.
-    command = [str(home / RUNTIME), 'diarize', str(wav_path), '--model', str(home / MODEL),
-               '--device', 'cpu', '--preset', 'v3-offline', '--format', 'json', '--output', str(output)]
-    process = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+    # NeMo's narrow Windows arguments cannot represent every profile name. The
+    # worker's generated filenames and model path relative to its job are ASCII.
+    model = home / MODEL
+    try:
+        model_argument = os.path.relpath(model, wav_path.parent)
+    except ValueError:  # Custom callers may keep models on a different drive.
+        model_argument = str(model)
+    command = [str(runtime_executable(home)), 'diarize', wav_path.name, '--model', model_argument,
+               '--device', 'cpu', '--preset', 'v3-offline', '--format', 'json', '--output', output.name]
+    process = subprocess.run(command, cwd=wav_path.parent, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                              stderr=subprocess.PIPE,
                              creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
     if process.returncode or not output.is_file():

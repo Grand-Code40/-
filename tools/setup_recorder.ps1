@@ -1,19 +1,33 @@
 param(
-    [string]$AppRoot = 'D:\DrawingAI_runs\transcriber-app-2026-11-01',
-    [string]$ObsSource = 'C:\Program Files\obs-studio',
-    [string]$Python = 'C:\Users\pavel_f8y7ysk\AppData\Local\Programs\Python\Python311\python.exe'
+    [string]$AppRoot,
+    [string]$ObsSource = (Join-Path $env:ProgramFiles 'obs-studio'),
+    [string]$Python
 )
 $ErrorActionPreference = 'Stop'
+$runsRoot = $env:TRANSCRIBE_RUNS_ROOT
+if (-not $runsRoot) {
+    $scriptParent = Split-Path -Parent $PSScriptRoot
+    if ((Split-Path -Leaf $scriptParent) -eq 'app' -and
+        (Test-Path -LiteralPath (Join-Path $scriptParent 'python-path.txt'))) {
+        $runsRoot = [IO.Path]::GetFullPath((Join-Path $scriptParent '..\..'))
+    } elseif (Test-Path -LiteralPath 'D:\DrawingAI_runs' -PathType Container) {
+        $runsRoot = 'D:\DrawingAI_runs'
+    } else {
+        $runsRoot = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Transcription'
+    }
+}
+if (-not $AppRoot) { $AppRoot = Join-Path $runsRoot 'transcriber-app-2026-11-01' }
+if (-not $Python) { $Python = Join-Path $runsRoot 'pii-comparison-2026-11-01\.venv\Scripts\python.exe' }
 $appPath = [IO.Path]::GetFullPath($AppRoot).TrimEnd('\')
-if (-not $appPath.StartsWith('D:\DrawingAI_runs\', [StringComparison]::OrdinalIgnoreCase)) {
-    throw 'Recorder runtime and temporary files must be under D:\DrawingAI_runs.'
+if (-not $appPath.StartsWith(([IO.Path]::GetFullPath($runsRoot).TrimEnd('\') + '\'), [StringComparison]::OrdinalIgnoreCase)) {
+    throw "Recorder runtime and temporary files must be under $runsRoot."
 }
 $sourcePath = [IO.Path]::GetFullPath($ObsSource).TrimEnd('\')
 $sourceExe = Join-Path $sourcePath 'bin\64bit\obs64.exe'
 if (-not (Test-Path -LiteralPath $sourceExe)) {
     throw 'Install OBS Studio 31 or newer first, then rerun tools\setup_recorder.ps1.'
 }
-if (-not (Test-Path -LiteralPath $Python)) { throw 'Python 3.11 is not installed.' }
+if (-not (Test-Path -LiteralPath $Python)) { throw 'Run Setup.cmd to prepare the Python environment.' }
 $recorderPath = Join-Path $appPath 'recorder'
 $runtimePath = Join-Path $recorderPath 'obs-portable'
 $depsPath = Join-Path $recorderPath 'deps'
@@ -44,7 +58,7 @@ try {
     [IO.File]::WriteAllText((Join-Path $runtimePath 'portable_mode.txt'), '')
     $env:TEMP = $tempPath
     $env:TMP = $tempPath
-    & $Python -B -m pip install --disable-pip-version-check --no-cache-dir --no-deps --upgrade --target $depsPath 'websocket-client==1.8.0'
+    & $Python -B -m pip install --disable-pip-version-check --no-cache-dir --no-compile --no-deps --upgrade --target $depsPath 'websocket-client==1.8.0'
     if ($LASTEXITCODE -ne 0) { throw 'Could not install the small local OBS connection dependency.' }
     Write-Output ('Portable recorder installed: ' + $runtimePath)
     Write-Output 'No capture was started. Existing OBS profiles and scenes were not accessed.'
