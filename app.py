@@ -912,6 +912,7 @@ class App:
             command=self.submit_youtube).grid(row=0,column=0,sticky='ew')
         window.protocol('WM_DELETE_WINDOW',self.cancel_youtube_dialog)
         window.bind('<Escape>',lambda event:self.cancel_youtube_dialog())
+        window.bind('<Control-KeyPress>',self.youtube_keypress)
         self.youtube_entry.bind('<Return>',lambda event:self.submit_youtube())
         dark_window(window)
         window.geometry(f'{self.width}x{max(window.winfo_reqheight(),self.px(263))}')

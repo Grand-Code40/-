@@ -95,6 +95,25 @@ class CurrentProcessingUITests(unittest.TestCase):
         self.assertTrue(self.ui.youtube_error.get())
         self.assertEqual(self.ui.youtube_url.get(), 'https://youtu.be/jNQXAC9IVRw')
 
+    def test_ctrl_v_inserts_the_link_when_the_youtube_paste_button_has_focus(self):
+        self.root.deiconify()
+        self.root.update()
+        self.ui.choose_youtube()
+        self.root.update()
+        entry = self.ui.youtube_entry
+        button = self.ui.youtube_paste_button
+        button.focus_force()
+        self.root.update()
+        self.assertIs(self.root.focus_get(), button)
+
+        link = 'https://youtu.be/jNQXAC9IVRw'
+        with patch.object(entry, 'clipboard_get', return_value=link) as clipboard:
+            button.event_generate('<Control-KeyPress>', keycode=86)
+        clipboard.assert_called_once_with()
+        self.assertEqual(entry.get(), link)
+        self.assertIs(self.root.focus_get(), entry)
+        self.assertEqual(self.pending, [])
+
     def test_youtube_submission_clears_previous_result_before_download(self):
         self.ui.result = self.home/'previous-result'
         self.ui.processing.finish('OLD CACHED TEXT')
